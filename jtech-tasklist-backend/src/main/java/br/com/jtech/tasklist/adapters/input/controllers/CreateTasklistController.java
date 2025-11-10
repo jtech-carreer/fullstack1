@@ -14,15 +14,15 @@
 package br.com.jtech.tasklist.adapters.input.controllers;
 
 import br.com.jtech.tasklist.adapters.input.protocols.TasklistRequest;
-import br.com.jtech.tasklist.application.ports.input.CreateTasklistInputGateway;
+import br.com.jtech.tasklist.adapters.input.protocols.TasklistResponse;
+import br.com.jtech.tasklist.application.core.domains.Tasklist;
+import br.com.jtech.tasklist.application.core.usecases.CreateTasklistUseCase;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import static br.com.jtech.tasklist.application.core.domains.Tasklist.of;
+import java.util.List;
 
 /**
 * class TasklistController
@@ -34,11 +34,40 @@ import static br.com.jtech.tasklist.application.core.domains.Tasklist.of;
 @RequiredArgsConstructor
 public class CreateTasklistController {
 
-    private final CreateTasklistInputGateway createTasklistInputGateway;
+    private final CreateTasklistUseCase createTasklistUseCase;
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody TasklistRequest request) {
-        createTasklistInputGateway.create(of(request));
+    public ResponseEntity<TasklistResponse> create(@Valid @RequestBody TasklistRequest request) {
+        Tasklist tasklist = Tasklist.of(request);
+        Tasklist created = createTasklistUseCase.create(tasklist);
+        return ResponseEntity.status(201).body(TasklistResponse.of(created));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<TasklistResponse>> findAll() {
+        List<Tasklist> tasklists = createTasklistUseCase.findAll();
+        return ResponseEntity.ok(TasklistResponse.of(tasklists));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TasklistResponse> findById(@PathVariable String id) {
+        Tasklist tasklist = createTasklistUseCase.findById(id);
+        return ResponseEntity.ok(TasklistResponse.of(tasklist));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TasklistResponse> update(
+        @PathVariable String id,
+        @Valid @RequestBody TasklistRequest request
+    ) {
+        Tasklist tasklist = Tasklist.of(request);
+        Tasklist updated = createTasklistUseCase.update(id, tasklist);
+        return ResponseEntity.ok(TasklistResponse.of(updated));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        createTasklistUseCase.delete(id);
         return ResponseEntity.noContent().build();
-     }
- }
+    }
+}

@@ -13,16 +13,13 @@
 package br.com.jtech.tasklist.adapters.input.protocols;
 
 import br.com.jtech.tasklist.application.core.domains.Tasklist;
-import br.com.jtech.tasklist.adapters.output.repositories.entities.TasklistEntity;
+import br.com.jtech.tasklist.application.core.domains.TaskStatus;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
+import lombok.*;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -30,32 +27,34 @@ import java.util.List;
 * 
 * user angelo.vicente 
 */
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TasklistResponse implements Serializable {
+
     private String id;
-    List<TasklistResponse> responses;
+    private String title;
+    private String description;
+    private TaskStatus status;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public static TasklistResponse of(Tasklist tasklist) {
         return TasklistResponse.builder()
-                .id(tasklist.getId())
-                .build();
+            .id(tasklist.getId())
+            .title(tasklist.getTitle())
+            .description(tasklist.getDescription())
+            .status(tasklist.getStatus())
+            .createdAt(tasklist.getCreatedAt())
+            .updatedAt(tasklist.getUpdatedAt())
+            .build();
     }
 
-    public static TasklistResponse of(List<TasklistEntity> entities) {
-        var list = entities.stream().map(TasklistResponse::of).toList();
-        return TasklistResponse.builder()
-                .responses(list)
-                .build();
-    }
-
-    public static TasklistResponse of(TasklistEntity entity) {
-        var response = new TasklistResponse();
-        BeanUtils.copyProperties(entity, response);
-        return response;
+    public static List<TasklistResponse> of(List<Tasklist> tasklists) {
+        return tasklists.stream().map(TasklistResponse::of).toList();
     }
 }

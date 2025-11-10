@@ -1,0 +1,70 @@
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: jtech-tasklist-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tasklist_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+    networks:
+      - tasklist-network-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-tasklist_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./jtech-tasklist-backend
+      dockerfile: Dockerfile
+    container_name: jtech-tasklist-backend-dev
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-dev}
+      DS_URL: database
+      DS_PORT: 5432
+      DS_DATABASE: ${DB_NAME:-tasklist_db}
+      DS_USER: ${DB_USER:-postgres}
+      DS_PASS: ${DB_PASSWORD:-postgres}
+      PORT: 8080
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    networks:
+      - tasklist-network-dev
+    volumes:
+      - backend_logs_dev:/app/logs
+
+  frontend:
+    build:
+      context: ./jtech-tasklist-frontend
+      dockerfile: Dockerfile
+    container_name: jtech-tasklist-frontend-dev
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - tasklist-network-dev
+
+networks:
+  tasklist-network-dev:
+    driver: bridge
+    name: jtech-tasklist-network-dev
+
+volumes:
+  postgres_data_dev:
+    name: jtech-tasklist-postgres-data-dev
+  backend_logs_dev:
+    name: jtech-tasklist-backend-logs-dev

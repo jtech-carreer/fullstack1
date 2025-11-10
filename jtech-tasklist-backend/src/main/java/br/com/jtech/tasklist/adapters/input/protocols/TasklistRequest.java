@@ -12,27 +12,35 @@
  */
 package br.com.jtech.tasklist.adapters.input.protocols;
 
+import br.com.jtech.tasklist.application.core.domains.TaskStatus;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.*;
 
 import java.io.Serializable;
-import java.util.List;
 
 /**
 * class TasklistRequest 
 * 
 * user angelo.vicente 
 */
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TasklistRequest implements Serializable {
+
     private String id;
 
-    private List<TasklistRequest> requests;
+    @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must not exceed 255 characters")
+    private String title;
+
+    @Size(max = 5000, message = "Description must not exceed 5000 characters")
+    private String description;
+
+    private TaskStatus status;
 }
