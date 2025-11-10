@@ -16,7 +16,6 @@ package br.com.jtech.tasklist.application.core.usecases;
 import br.com.jtech.tasklist.adapters.output.repositories.TasklistRepository;
 import br.com.jtech.tasklist.adapters.output.repositories.entities.TasklistEntity;
 import br.com.jtech.tasklist.application.core.domains.Tasklist;
-import br.com.jtech.tasklist.application.ports.input.CreateTasklistInputGateway;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,11 +31,10 @@ import java.util.UUID;
 */
 @Service
 @RequiredArgsConstructor
-public class CreateTasklistUseCase implements CreateTasklistInputGateway {
+public class CreateTasklistUseCase {
 
     private final TasklistRepository tasklistRepository;
 
-    @Override
     @Transactional
     public Tasklist create(Tasklist tasklist) {
         TasklistEntity entity = tasklist.toEntity();

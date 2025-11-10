@@ -30,7 +30,7 @@ import java.util.List;
 * user angelo.vicente
 */
 @RestController
-@RequestMapping("/api/v1/tasklists")
+@RequestMapping("/tasks")
 @RequiredArgsConstructor
 public class CreateTasklistController {
 
